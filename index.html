@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Corsec Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <form class="login" id="login" novalidate>
+    <div class="brand"><div class="logo">C</div>Corsec Hub</div>
+    <div>
+      <h1 style="font-size:24px">Sign in</h1>
+      <p class="muted" style="margin-top:4px">Letters, invitations and sponsorship requests for the Board, in one place.</p>
+    </div>
+    <label class="field"><span>Your name</span><input class="input" id="name" autocomplete="name" required></label>
+    <label class="field"><span>Role</span>
+      <select class="input" id="role" required></select>
+    </label>
+    <label class="field"><span>Password</span><input class="input" id="pw" type="password" autocomplete="current-password" required></label>
+    <p class="error" id="err" role="alert" hidden></p>
+    <button class="btn primary big" type="submit">Sign in</button>
+    <p class="demo-note">Demo login: any password works. Data stays in this browser only. Not for real or confidential documents.</p>
+  </form>
+</div>
+<script>
+  const DIRS = ['CEO', 'COIO', 'CSTO', 'CPO', 'CSCAO', 'CFO', 'CHCO'];
+  const role = document.getElementById('role');
+  const opts = [['corsec|', 'Corporate Secretary (sees everything)']]
+    .concat(DIRS.map(d => ['secretary|' + d, 'Secretary / EA – ' + d + ' office']))
+    .concat(DIRS.map(d => ['director|' + d, 'Director – ' + d]));
+  role.innerHTML = opts.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('');
+
+  if (sessionStorage.getItem('hub_user')) location.replace('app.html');
+
+  document.getElementById('login').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const pw = document.getElementById('pw').value;
+    const err = document.getElementById('err');
+    if (!name || !pw) { err.textContent = 'Please enter your name and a password.'; err.hidden = false; return; }
+    const [kind, dir] = role.value.split('|');
+    sessionStorage.setItem('hub_user', JSON.stringify({ name, kind, dir: dir || null }));
+    location.href = 'app.html';
+  });
+</script>
+</body>
+</html>
